@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ամանորյա Անակնկալ • VIP Տոմս</title>
+  <style>
+    :root {
+      --bg-dark: #061815;
+      --bg-emerald: #0c2e28;
+      --card-bg: rgba(10, 36, 31, 0.88);
+      --gold: #e7c87d;
+      --gold-soft: rgba(231, 200, 125, 0.35);
+      --ivory: #f6f1e4;
+      --muted: #b7c9c3;
+      --ok: #78d6b5;
+      --warn: #e5be7b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--ivory);
+      background:
+        radial-gradient(circle at 20% 15%, rgba(231, 200, 125, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(44, 145, 122, 0.22), transparent 50%),
+        linear-gradient(160deg, var(--bg-dark), var(--bg-emerald));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: rgba(246, 241, 228, 0.7);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(108dvh) translateX(24px); }
+    }
+
+    .sound-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-soft);
+      background: rgba(9, 31, 27, 0.85);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .sound-btn:hover { transform: scale(1.06); }
+    .sound-btn.is-on {
+      color: var(--gold);
+      box-shadow: 0 0 18px rgba(231, 200, 125, 0.35);
+    }
+    .sound-btn.is-off {
+      color: var(--muted);
+      opacity: 0.8;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .frame {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      background: var(--card-bg);
+      border: 1px solid var(--gold-soft);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 1px rgba(231, 200, 125, 0.14);
+      backdrop-filter: blur(12px);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(22px, 5vw, 30px);
+      line-height: 1.25;
+      color: var(--ivory);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .progress {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(246, 241, 228, 0.15);
+      transition: background 0.3s ease;
+    }
+
+    .dot.done { background: var(--gold); }
+
+    .riddle-box {
+      background: rgba(6, 24, 21, 0.55);
+      border: 1px solid rgba(231, 200, 125, 0.22);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .riddle-q {
+      font-size: 17px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+      color: var(--ivory);
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(231, 200, 125, 0.25);
+      background: rgba(14, 48, 42, 0.7);
+      color: var(--ivory);
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .hint-btn {
+      background: transparent;
+      border: none;
+      color: var(--gold);
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .feedback {
+      min-height: 22px;
+      font-size: 14px;
+      color: var(--warn);
+    }
+
+    .feedback.ok { color: var(--ok); }
+
+    .envelope-wrap {
+      text-align: center;
+      padding: 18px 8px;
+    }
+
+    .envelope {
+      width: 240px;
+      height: 156px;
+      margin: 18px auto 22px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #13463c, #092520);
+      border: 1.5px solid var(--gold);
+      position: relative;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.35s ease;
+    }
+
+    .envelope:hover { transform: translateY(-4px) scale(1.02); }
+
+    .seal {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff0bd, var(--gold) 65%, #a88235);
+      color: #09201c;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(231, 200, 125, 0.4);
+    }
+
+    .ticket {
+      display: none;
+      background: linear-gradient(155deg, #123f36, #081e1a);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    }
+
+    .ticket.show {
+      display: block;
+      animation: pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.92) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .artist {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      color: var(--ivory);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .meta-cell {
+      background: rgba(246, 241, 228, 0.05);
+      border: 1px solid rgba(231, 200, 125, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ivory);
+    }
+
+    .venue {
+      font-size: 13px;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 1px dashed rgba(231, 200, 125, 0.3);
+    }
+
+    .primary-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #f0d797, var(--gold));
+      color: #071b18;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .piece {
+      position: absolute;
+      top: -14px;
+      width: 9px;
+      height: 15px;
+      border-radius: 2px;
+      animation: confettiFall 2.8s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(105dvh) rotate(540deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow" id="snow"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <button class="sound-btn is-off" id="soundBtn" aria-label="Միացնել կամ անջատել երաժշտությունը" title="Ձայն">
+    <svg id="soundIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+      <line id="muteSlash" x1="4" y1="20" x2="20" y2="4"></line>
+    </svg>
+  </button>
+
+  <main class="frame">
+    <div class="badge">Ամանորյա Անակնկալ • 2027</div>
+
+    <section id="quizStage">
+      <h1>Բացիր քո նվերի բանալին</h1>
+      <p class="subtitle">Լուծիր 3 տրամաբանական հանելուկ, որպեսզի կոտրես ոսկե կնիքը և տեսնես համերգի հրավիրատոմսը։</p>
+
+      <div class="progress" id="progress"></div>
+
+      <div class="riddle-box">
+        <div class="riddle-q" id="riddleQ"></div>
+        <div class="options" id="options"></div>
+      </div>
+
+      <div class="actions">
+        <button class="hint-btn" id="hintBtn" type="button">Հուշում</button>
+        <div class="feedback" id="feedback"></div>
+      </div>
+    </section>
+
+    <section id="envelopeStage" style="display:none;">
+      <div class="envelope-wrap">
+        <h1>Բոլոր հանելուկները լուծված են</h1>
+        <p class="subtitle">Սեղմիր ոսկե կնիքի վրա՝ ծրարը բացելու համար։</p>
+        <div class="envelope" id="openEnvelopeBtn" role="button" tabindex="0">
+          <div class="seal">ԲԱՑԵԼ</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="ticketStage" style="display:none;">
+      <h1>Շնորհավոր Ամանոր, սիրելիս</h1>
+      <p class="subtitle">Քո ամանորյա VIP հրավիրատոմսը պատրաստ է։</p>
+
+      <div class="ticket show">
+        <div class="ticket-top">
+          <span>E-TICKET #01</span>
+          <span>LIVE TICKETS</span>
+        </div>
+        <div class="artist">THOMAS ANDERS SINGS MODERN TALKING</div>
+        <div class="meta-grid">
+          <div class="meta-cell">
+            <div class="meta-label">Ամսաթիվ և ժամ</div>
+            <div class="meta-val">10 ՀՈՒԼ 2027 • 20:00</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-label">Սեկտոր</div>
+            <div class="meta-val">Turning stand</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-label">Շարք</div>
+            <div class="meta-val">5</div>
+          </div>
+          <div class="meta-cell">
+            <div class="meta-label">Տեղ</div>
+            <div class="meta-val">24</div>
+          </div>
+        </div>
+        <div class="venue">Karen Demirchian Sport/Concert Complex (Small Hall)</div>
+      </div>
+
+      <button class="primary-btn" id="replayBtn" type="button">Կրկին անցնել խաղը</button>
+    </section>
+  </main>
+
+  <script>
+    const riddles = [
+      {
+        q: "1. Ո՞ր թիվն է հաջորդում շարքին՝ 2, 6, 12, 20, 30, ?",
+        options: ["36", "40", "42", "48"],
+        answer: 2,
+        hint: "Նայիր հարևան թվերի տարբերությանը՝ +4, +6, +8, +10..."
+      },
+      {
+        q: "2. Երեք տուփից մեկում կա նվեր, մյուսները դատարկ են։ Տուփ 1-ի վրա գրված է՝ «Նվերը այստեղ է», Տուփ 2-ի վրա՝ «Նվերը Տուփ 3-ում է», Տուփ 3-ի վրա՝ «Նվերը այստեղ չէ»։ Միայն մեկ գրություն է ճիշտ։ Ո՞ր տուփում է նվերը։",
+        options: ["Տուփ 1", "Տուփ 2", "Տուփ 3"],
+        answer: 1,
+        hint: "Եթե Տուփ 3-ը ճիշտ լիներ, ապա Տուփ 1-ն էլ ճիշտ կլիներ (հակասություն)։"
+      },
+      {
+        q: "3. Ես չունեմ ձայն, բայց երգում եմ․ չունեմ ոտքեր, բայց պարեցնում եմ․ ապրում եմ միայն լույսի ու ձայնի մեջ։ Ի՞նչ եմ ես։",
+        options: ["Արձագանք", "Համերգ / Մեղեդի", "Քամի", "Ժամացույց"],
+        answer: 1,
+        hint: "Մտածիր այն մասին, ինչը քեզ կտանի ամառային երեկոյան դահլիճ։"
+      }
+    ];
+
+    let step = 0;
+    const progressEl = document.getElementById("progress");
+    const riddleQEl = document.getElementById("riddleQ");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const hintBtn = document.getElementById("hintBtn");
+
+    function renderProgress() {
+      progressEl.innerHTML = riddles
+        .map((_, i) => `<div class="dot ${i < step ? "done" : ""}"></div>`)
+        .join("");
+    }
+
+    function renderRiddle() {
+      renderProgress();
+      const item = riddles[step];
+      riddleQEl.textContent = item.q;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      optionsEl.innerHTML = "";
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          ensureMusicStarted();
+          if (idx === item.answer) {
+            feedbackEl.textContent = "Ճիշտ է։";
+            feedbackEl.className = "feedback ok";
+            setTimeout(() => {
+              step++;
+              if (step < riddles.length) {
+                renderRiddle();
+              } else {
+                renderProgress();
+                document.getElementById("quizStage").style.display = "none";
+                document.getElementById("envelopeStage").style.display = "block";
+              }
+            }, 450);
+          } else {
+            feedbackEl.textContent = "Ոչ միանգամից՝ փորձիր ևս մեկ անգամ։";
+            feedbackEl.className = "feedback";
+          }
+        });
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    hintBtn.addEventListener("click", () => {
+      ensureMusicStarted();
+      feedbackEl.textContent = riddles[step].hint;
+      feedbackEl.className = "feedback";
+    });
+
+    document.getElementById("openEnvelopeBtn").addEventListener("click", () => {
+      ensureMusicStarted();
+      document.getElementById("envelopeStage").style.display = "none";
+      document.getElementById("ticketStage").style.display = "block";
+      launchConfetti();
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      step = 0;
+      document.getElementById("ticketStage").style.display = "none";
+      document.getElementById("quizStage").style.display = "block";
+      renderRiddle();
+    });
+
+    function launchConfetti() {
+      const box = document.getElementById("confetti");
+      const colors = ["#e7c87d", "#f6f1e4", "#55c7a7", "#d4af5a"];
+      for (let i = 0; i < 65; i++) {
+        const p = document.createElement("div");
+        p.className = "piece";
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.9) + "s";
+        box.appendChild(p);
+      }
+      setTimeout(() => { box.innerHTML = ""; }, 3800);
+    }
+
+    // Snow
+    const snowEl = document.getElementById("snow");
+    for (let i = 0; i < 34; i++) {
+      const f = document.createElement("div");
+      f.className = "flake";
+      const size = 2 + Math.random() * 4;
+      f.style.width = size + "px";
+      f.style.height = size + "px";
+      f.style.left = Math.random() * 100 + "vw";
+      f.style.animationDuration = (7 + Math.random() * 9) + "s";
+      f.style.animationDelay = (-Math.random() * 10) + "s";
+      snowEl.appendChild(f);
+    }
+
+    // Music-box melody (We Wish You a Merry Christmas)
+    const notes = [
+      [392.00, 0.45], [523.25, 0.45], [523.25, 0.25], [587.33, 0.25], [523.25, 0.25], [493.88, 0.25],
+      [440.00, 0.45], [440.00, 0.45], [440.00, 0.45], [587.33, 0.45], [587.33, 0.25], [659.25, 0.25],
+      [587.33, 0.25], [523.25, 0.25], [493.88, 0.45], [392.00, 0.45], [392.00, 0.45], [659.25, 0.45],
+      [659.25, 0.25], [698.46, 0.25], [659.25, 0.25], [587.33, 0.25], [523.25, 0.45], [440.00, 0.45],
+      [392.00, 0.25], [392.00, 0.25], [440.00, 0.45], [587.33, 0.45], [493.88, 0.45], [523.25, 0.9]
+    ];
+
+    let audioCtx = null;
+    let musicOn = false;
+    let loopTimer = null;
+    const soundBtn = document.getElementById("soundBtn");
+    const muteSlash = document.getElementById("muteSlash");
+
+    function updateSoundUI() {
+      soundBtn.classList.toggle("is-on", musicOn);
+      soundBtn.classList.toggle("is-off", !musicOn);
+      muteSlash.style.display = musicOn ? "none" : "block";
+    }
+
+    function playMelodyLoop() {
+      if (!musicOn || !audioCtx) return;
+      let t = audioCtx.currentTime + 0.05;
+      notes.forEach(([freq, dur]) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.045, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.95);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+        t += dur;
+      });
+      const totalMs = notes.reduce((acc, [, d]) => acc + d * 1000, 0);
+      loopTimer = setTimeout(playMelodyLoop, totalMs);
+    }
+
+    function ensureMusicStarted() {
+      if (musicOn) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      musicOn = true;
+      updateSoundUI();
+      playMelodyLoop();
+    }
+
+    soundBtn.addEventListener("click", () => {
+      if (musicOn) {
+        musicOn = false;
+        clearTimeout(loopTimer);
+        updateSoundUI();
+      } else {
+        ensureMusicStarted();
+      }
+    });
+
+    updateSoundUI();
+    renderRiddle();
+  </script>
+</body>
+</html>
